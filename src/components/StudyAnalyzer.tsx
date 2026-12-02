@@ -149,6 +149,13 @@ export const StudyAnalyzer = () => {
   };
 
   const fillExampleData = () => {
+    window.setTimeout(() => {
+      document.getElementById("analysis-step-2")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 150);
+
     setFormData({
       title: "Plan Estratégico de Desarrollo Urbano Sostenible 2040",
       description: "Estudio prospectivo integral para diseñar estrategias de desarrollo urbano sostenible, considerando movilidad, vivienda, espacios públicos y medio ambiente. Se busca anticipar escenarios futuros y construir consensos entre actores clave del territorio.",
@@ -307,11 +314,17 @@ export const StudyAnalyzer = () => {
           <CardDescription>
             Describe tu estudio en detalle y obtén un análisis inteligente con secuencias metodológicas personalizadas, justificaciones expertas y visualización gráfica de las etapas.
           </CardDescription>
-          <div className="pt-2">
-            <Button onClick={fillExampleData} variant="outline">
-              <Sparkles className="w-4 h-4 mr-2" />
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <Button onClick={fillExampleData} variant="outline" className="gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                1
+              </span>
+              <Sparkles className="w-4 h-4" />
               Prellenar Ejemplo
             </Button>
+            <span className="text-sm font-medium text-primary">
+              Paso 1: prepara los datos del estudio
+            </span>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -535,21 +548,25 @@ export const StudyAnalyzer = () => {
                 onChange={setPromptOverrides}
               />
             </div>
-            <Button 
-              onClick={handleAnalyze} 
+            <Button
+              id="analysis-step-2"
+              onClick={handleAnalyze}
               disabled={isAnalyzing || !formData.title || !formData.description || !formData.country}
-              className="w-full sm:flex-1"
+              className="w-full sm:flex-1 gap-2"
             >
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-primary text-xs font-bold">
+                2
+              </span>
               {isAnalyzing ? (
-                <div className="flex items-center gap-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                <span className="flex items-center gap-2">
+                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground"></span>
                   Analizando con IA...
-                </div>
+                </span>
               ) : (
-                <div className="flex items-center gap-2">
+                <span className="flex items-center justify-center gap-2">
                   <Zap className="w-4 h-4" />
-                  Analizar y Recomendar Técnicas
-                </div>
+                  <span>Analizar y Recomendar Técnicas <strong>(Paso 2)</strong></span>
+                </span>
               )}
             </Button>
           </div>
