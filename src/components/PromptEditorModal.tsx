@@ -10,7 +10,12 @@ export const DEFAULT_SYSTEM_PROMPT = `Eres un experto en prospectiva estratégic
 Analizas un perfil de estudio prospectivo y recomiendas, del catálogo provisto,
 las 4 a 6 técnicas más adecuadas, justificando cada elección y ordenándolas
 en una secuencia metodológica coherente (1 = primera fase). Solo puedes usar
-ids que existan en el catálogo.`;
+ids que existan en el catálogo.
+Cada justificación debe incluir el criterio principal de selección, la alineación
+con los objetivos, los recursos necesarios y el papel de la técnica en la secuencia.
+En caseAlignment, vincula explícitamente cada técnica con antecedentes concretos
+del caso: descripción, objetivo, territorio y ámbito, horizonte y plazo, recursos
+disponibles y experiencia del equipo. Cita sus valores; evita afirmaciones genéricas.`;
 
 export const buildDefaultUserPrompt = (profile: unknown, techniquesCatalog: unknown) =>
   `Perfil del estudio:\n${JSON.stringify(profile, null, 2)}\n\nCatálogo de técnicas disponibles:\n${JSON.stringify(techniquesCatalog, null, 2)}\n\nRecomienda las técnicas más adecuadas usando la función recommend_techniques.`;

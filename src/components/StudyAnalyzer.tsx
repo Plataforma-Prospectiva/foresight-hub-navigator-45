@@ -20,6 +20,53 @@ import { AnalysisLogViewer, LogEntry } from "./AnalysisLogViewer";
 import { LLMConsoleViewer, LLMCallTrace } from "./LLMConsoleViewer";
 import { supabase } from "@/integrations/supabase/client";
 
+const scopeLabels: Record<StudyProfile["scope"], string> = {
+  public: "público",
+  private: "privado",
+  mixed: "mixto",
+};
+
+const stateLevelLabels: Record<StudyProfile["stateLevel"], string> = {
+  national: "nacional",
+  regional: "regional",
+  local: "local",
+  municipal: "municipal",
+};
+
+const budgetLabels: Record<StudyProfile["availableResources"]["budget"], string> = {
+  limited: "limitado",
+  medium: "medio",
+  extensive: "amplio",
+};
+
+const experienceLabels: Record<StudyProfile["teamExperience"], string> = {
+  beginner: "principiante",
+  intermediate: "intermedio",
+  expert: "experto",
+};
+
+const availableResourceLabels: Partial<Record<keyof StudyProfile["availableResources"], string>> = {
+  expertAccess: "acceso a expertos",
+  fieldPersonnel: "personal de campo",
+  physicalInfrastructure: "infraestructura física",
+  currentInformation: "información actual",
+  historicalInformation: "información histórica",
+  surveyTools: "herramientas de encuestas",
+  dataProcessingTools: "herramientas de procesamiento",
+  previousPlans: "planes anteriores",
+  institutionalFramework: "marco institucional",
+};
+
+const getAvailableResourceLabels = (profile: StudyProfile) => [
+  `presupuesto ${budgetLabels[profile.availableResources.budget]}`,
+  ...Object.entries(profile.availableResources)
+    .filter(([, value]) => value === true)
+    .map(([key]) => availableResourceLabels[key as keyof StudyProfile["availableResources"]])
+    .filter((label): label is string => Boolean(label)),
+  ...profile.availableResources.customResources,
+  `equipo ${experienceLabels[profile.teamExperience]}`,
+];
+
 export const StudyAnalyzer = () => {
   const { createStudyProfile, getRecommendedTechniques, techniques } = useTechniques();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -260,6 +307,12 @@ export const StudyAnalyzer = () => {
           <CardDescription>
             Describe tu estudio en detalle y obtén un análisis inteligente con secuencias metodológicas personalizadas, justificaciones expertas y visualización gráfica de las etapas.
           </CardDescription>
+          <div className="pt-2">
+            <Button onClick={fillExampleData} variant="outline">
+              <Sparkles className="w-4 h-4 mr-2" />
+              Prellenar Ejemplo
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Información básica del estudio */}
@@ -474,14 +527,6 @@ export const StudyAnalyzer = () => {
 
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="flex gap-2 flex-1">
-              <Button 
-                onClick={fillExampleData}
-                variant="outline"
-                className="flex-shrink-0"
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                Prellenar Ejemplo
-              </Button>
               <LLMConfigModal config={llmConfig} onConfigChange={setLLMConfig} />
               <PromptEditorModal
                 profile={formData}
@@ -666,8 +711,37 @@ export const StudyAnalyzer = () => {
               <CardTitle>
                 Técnicas Recomendadas con Justificación ({results.recommendedTechniques.length})
               </CardTitle>
+              <CardDescription>
+                Cada recomendación se relaciona explícitamente con los antecedentes, el objetivo y las condiciones reales de tu estudio.
+              </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="mb-6 rounded-lg border bg-muted/40 p-4 space-y-4">
+                <div>
+                  <h4 className="font-semibold text-sm mb-1">Antecedentes del caso considerados</h4>
+                  <p className="text-sm text-muted-foreground">{results.description}</p>
+                </div>
+                <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <dt className="font-medium">Objetivo</dt>
+                    <dd className="text-muted-foreground">{results.studyObjective}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Territorio y ámbito</dt>
+                    <dd className="text-muted-foreground">
+                      {results.territoryName || results.country} · nivel {stateLevelLabels[results.stateLevel]} · sector {scopeLabels[results.scope]}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Horizonte y plazo</dt>
+                    <dd className="text-muted-foreground">{results.timeHorizon} · {results.estimatedTime}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium">Recursos y experiencia</dt>
+                    <dd className="text-muted-foreground">{getAvailableResourceLabels(results).join(", ")}</dd>
+                  </div>
+                </dl>
+              </div>
               <div className="space-y-6">
                 {results.recommendedTechniques
                   .sort((a, b) => a.sequenceOrder - b.sequenceOrder)
@@ -690,6 +764,13 @@ export const StudyAnalyzer = () => {
                         <div className="bg-blue-50 p-3 rounded-lg mb-3">
                           <h4 className="font-semibold text-sm text-blue-900 mb-1">Justificación:</h4>
                           <p className="text-sm text-blue-800">{recommendation.justification}</p>
+                        </div>
+
+                        <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
+                          <h4 className="font-semibold text-sm mb-1">Vinculación con los antecedentes del caso</h4>
+                          <p className="text-sm text-muted-foreground">
+                            {recommendation.caseAlignment?.trim() || `${technique.name} se incorpora en la fase ${recommendation.sequenceOrder} para responder al objetivo «${results.studyObjective || results.description}», en ${results.territoryName || results.country}, con horizonte ${results.timeHorizon} y los recursos señalados en los antecedentes.`}
+                          </p>
                         </div>
                         
                         <TechniqueCard

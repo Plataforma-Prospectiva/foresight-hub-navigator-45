@@ -64,6 +64,7 @@ export interface StudyProfile {
   recommendedTechniques: {
     techniqueId: string;
     justification: string;
+    caseAlignment?: string;
     sequenceOrder: number;
   }[];
   estimatedDuration?: string;

@@ -84,13 +84,13 @@ export const TechniquesManager = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="browse" className="w-full">
-        <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'}`}>
-          <TabsTrigger value="browse" className="flex items-center gap-2">
+      <Tabs defaultValue="analyze" className="w-full">
+        <TabsList className="grid w-full grid-cols-1">
+          <TabsTrigger value="browse" className="hidden">
             <BookOpen className="w-4 h-4" />
             Explorar Técnicas
           </TabsTrigger>
-          <TabsTrigger value="cases" className="flex items-center gap-2">
+          <TabsTrigger value="cases" className="hidden">
             <Briefcase className="w-4 h-4" />
             Casos de Aplicación
           </TabsTrigger>
@@ -98,16 +98,16 @@ export const TechniquesManager = () => {
             <Brain className="w-4 h-4" />
             Análisis Inteligente
           </TabsTrigger>
-          <TabsTrigger value="sequences" className="flex items-center gap-2">
+          <TabsTrigger value="sequences" className="hidden">
             <GitBranch className="w-4 h-4" />
             Secuencias Metodológicas
           </TabsTrigger>
-          <TabsTrigger value="bibliography" className="flex items-center gap-2">
+          <TabsTrigger value="bibliography" className="hidden">
             <BookMarked className="w-4 h-4" />
             Fuentes Bibliográficas
           </TabsTrigger>
           {isAdmin && (
-            <TabsTrigger value="database" className="flex items-center gap-2">
+            <TabsTrigger value="database" className="hidden">
               <Database className="w-4 h-4" />
               Base de Datos
             </TabsTrigger>
